@@ -1,25 +1,38 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useChat } from "./chat/useChat";
 
 export default function App() {
-    const socketRef = useRef<WebSocket | null>(null);
-    const [messages, setMessages] = useState<string[]>([]);
+    const [userId] = useState(() => crypto.randomUUID());
+    const [userName] = useState(() => `Guest-${Math.floor(Math.random() * 1000)}`);
+    const [text, setText] = useState("");
 
-    useEffect(() => {
-        const socket = new WebSocket("ws://localhost:8080");
-        socket.onmessage = (e) => setMessages((prev) => [...prev, e.data]);
-        socketRef.current = socket;
-        return () => socket.close(); // cleanup when the component unmounts
-    }, []);
+    const { messages, sendMessage } = useChat(userId, userName);
 
-    // "Hello World" button
+    function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+
+        sendMessage(text);
+        setText("");
+    }
+
     return (
-        <div>
-            <button onClick={() => socketRef.current?.send("hello!")}>Say hello</button>
+        <main>
+            <h1>Simple Chat</h1>
+            <p>You are: {userName}</p>
+
             <ul>
-                {messages.map((m, i) => (
-                    <li key={i}>{m}</li>
+                {messages.map((message) => (
+                    <li key={message.id}>
+                        <strong>{message.authorName}:</strong> {message.text}
+                    </li>
                 ))}
             </ul>
-        </div>
+
+            <form onSubmit={handleSubmit}>
+                <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message..." />
+
+                <button type="submit">Send</button>
+            </form>
+        </main>
     );
 }

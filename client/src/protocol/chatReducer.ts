@@ -33,7 +33,7 @@ export function applyEvent(state: ChatState, event: ChatEvent): ChatState {
         case "delete":
             return updateMessage(state, event.id, event.author, (m) =>
                 // Wipe text and mark as deleted
-                m.deleted ? m : { ...m, text: "", deleted: true },
+                m.deleted ? m : { ...m, text: "", deleted: true, deletedAt: event.deletedAt },
             );
     }
 }
@@ -46,15 +46,15 @@ function updateMessage(
 ): ChatState {
     // Can't find message
     const index = state.messages.findIndex((m) => m.id === id);
-    if (index == -1) return state;
+    if (index === -1) return state;
 
     // Can't alter other user's message
     const existing = state.messages[index];
-    if (existing.author != author) return state;
+    if (existing.author !== author) return state;
 
     // Update message using function
     const updated = update(existing);
-    if (updated == existing) return state;
+    if (updated === existing) return state;
 
     // Replace message in data
     const messages = [...state.messages];

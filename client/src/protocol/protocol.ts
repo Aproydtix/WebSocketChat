@@ -8,6 +8,7 @@ export interface ChatMessage {
     sentAt: number; // creation time, ms since epoch
     editedAt?: number; // set once edited
     deleted?: boolean; // flag used to clear original message and stop further changes
+    deletedAt?: number; // Currently unlikely to be used, kept as something you'd want for logging in a real app
 }
 
 /** A new message was sent. */
@@ -34,7 +35,7 @@ export interface ChatDeleteEvent {
     type: "delete";
     id: string;
     author: UserId;
-    deletedAt: number; // Currently unlikely to be used, kept as something you'd want for logging in a real app
+    deletedAt: number;
 }
 
 /** Union of possible event types. */
