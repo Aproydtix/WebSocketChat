@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useChat } from "./chat/useChat";
 
 export default function App() {
@@ -6,9 +6,9 @@ export default function App() {
     const [userName] = useState(() => `Guest-${Math.floor(Math.random() * 1000)}`);
     const [text, setText] = useState("");
 
-    const { messages, sendMessage } = useChat(userId, userName);
+    const { messages, participants, sendMessage } = useChat(userId, userName);
 
-    function handleSubmit(e: React.FormEvent) {
+    function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
 
         sendMessage(text);
@@ -18,7 +18,16 @@ export default function App() {
     return (
         <main>
             <h1>Simple Chat</h1>
-            <p>You are: {userName}</p>
+
+            <h2>Participants ({participants.length})</h2>
+            <ul>
+                {participants.map((participant) => (
+                    <li key={participant.id}>
+                        {participant.name}
+                        {participant.id === userId && " (You)"}
+                    </li>
+                ))}
+            </ul>
 
             <ul>
                 {messages.map((message) => (

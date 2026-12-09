@@ -1,8 +1,9 @@
-import type { ChatEvent } from "../protocol/protocol";
+import type { ChatEvent, Participant } from "../protocol/protocol";
 
 export interface Transport {
-    connect(): void;
+    connect(id: string, name: string): void;
     disconnect(): void;
     send(event: ChatEvent): void;
-    onEvent(callback: (event: ChatEvent) => void): () => void;
+    onChatEvent(callback: (event: ChatEvent) => void): () => void;
+    onPresence(callback: (participants: Participant[]) => void): () => void;
 }

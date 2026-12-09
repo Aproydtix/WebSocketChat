@@ -1,16 +1,19 @@
-import type { ChatEvent } from "../protocol/protocol";
+import type { ChatEvent, Participant, ServerEvent } from "../protocol/protocol";
+
 import type { Transport } from "./transport";
 
 export class WebSocketTransport implements Transport {
     private socket: WebSocket | null = null;
-    private listeners = new Set<(event: ChatEvent) => void>();
     private url: string;
+
+    private chatEventListeners = new Set<(event: ChatEvent) => void>();
+    private presenceListeners = new Set<(participants: Participant[]) => void>();
 
     constructor(url: string) {
         this.url = url;
     }
 
-    connect(): void {
+    connect(id: string, name: string): void {
         if (this.socket?.readyState === WebSocket.OPEN || this.socket?.readyState === WebSocket.CONNECTING) {
             return;
         }
@@ -18,14 +21,29 @@ export class WebSocketTransport implements Transport {
         const socket = new WebSocket(this.url);
         this.socket = socket;
 
+        socket.onopen = () => {
+            socket.send(
+                JSON.stringify({
+                    type: "join",
+                    id,
+                    name,
+                }),
+            );
+        };
+
         socket.onmessage = (message) => {
             try {
-                // Parse incoming chat data
-                const event = JSON.parse(message.data) as ChatEvent;
+                const event = JSON.parse(message.data) as ServerEvent;
 
-                this.listeners.forEach((listener) => listener(event));
+                if (event.type === "chat") {
+                    this.chatEventListeners.forEach((listener) => listener(event.event));
+                }
+
+                if (event.type === "presence") {
+                    this.presenceListeners.forEach((listener) => listener(event.participants));
+                }
             } catch {
-                console.warn("Received invalid chat event!");
+                console.warn("Received invalid server event");
             }
         };
     }
@@ -37,18 +55,31 @@ export class WebSocketTransport implements Transport {
 
     send(event: ChatEvent): void {
         if (this.socket?.readyState !== WebSocket.OPEN) {
-            console.warn("Cannot send: WebSocket is not connected!");
+            console.warn("Cannot send: WebSocket is not connected");
             return;
         }
 
-        this.socket.send(JSON.stringify(event));
+        this.socket.send(
+            JSON.stringify({
+                type: "chat",
+                event,
+            }),
+        );
     }
 
-    onEvent(callback: (event: ChatEvent) => void): () => void {
-        this.listeners.add(callback);
+    onChatEvent(callback: (event: ChatEvent) => void): () => void {
+        this.chatEventListeners.add(callback);
 
         return () => {
-            this.listeners.delete(callback);
+            this.chatEventListeners.delete(callback);
+        };
+    }
+
+    onPresence(callback: (participants: Participant[]) => void): () => void {
+        this.presenceListeners.add(callback);
+
+        return () => {
+            this.presenceListeners.delete(callback);
         };
     }
 }

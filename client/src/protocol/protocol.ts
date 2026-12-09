@@ -40,3 +40,18 @@ export interface ChatDeleteEvent {
 
 /** Union of possible event types. */
 export type ChatEvent = ChatMessageEvent | ChatEditEvent | ChatDeleteEvent;
+
+export interface Participant {
+    id: string;
+    name: string;
+}
+
+export type ServerEvent =
+    | {
+          type: "chat";
+          event: ChatEvent;
+      }
+    | {
+          type: "presence";
+          participants: Participant[];
+      };

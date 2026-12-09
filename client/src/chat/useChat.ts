@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { ChatEvent } from "../protocol/protocol";
+import type { ChatEvent, Participant } from "../protocol/protocol";
 import { applyEvent, initialChatState } from "../protocol/chatReducer";
 import { WebSocketTransport } from "../transport/webSocketTransport";
 
@@ -8,6 +8,7 @@ export function useChat(userId: string, userName: string) {
     const transportRef = useRef<WebSocketTransport | null>(null);
 
     const [state, setState] = useState(initialChatState);
+    const [participants, setParticipants] = useState<Participant[]>([]);
 
     if (transportRef.current === null) {
         transportRef.current = new WebSocketTransport("ws://localhost:8080");
@@ -16,21 +17,24 @@ export function useChat(userId: string, userName: string) {
     useEffect(() => {
         const transport = transportRef.current!;
 
-        // Listen for incoming events
-        const unsubscribe = transport.onEvent((event: ChatEvent) => {
+        const unsubscribeEvents = transport.onChatEvent((event: ChatEvent) => {
             setState((previous) => applyEvent(previous, event));
         });
 
-        transport.connect();
+        const unsubscribePresence = transport.onPresence((participants) => {
+            setParticipants(participants);
+        });
+
+        transport.connect(userId, userName);
 
         return () => {
-            unsubscribe();
+            unsubscribeEvents();
+            unsubscribePresence();
             transport.disconnect();
         };
     }, []);
 
     function sendMessage(text: string) {
-        // Trim text to avoid empty messages
         const trimmedText = text.trim();
         if (!trimmedText) return;
 
@@ -48,6 +52,7 @@ export function useChat(userId: string, userName: string) {
 
     return {
         messages: state.messages,
+        participants,
         sendMessage,
     };
 }

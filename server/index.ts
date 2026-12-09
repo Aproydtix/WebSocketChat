@@ -1,16 +1,64 @@
 import { WebSocketServer, WebSocket } from "ws";
 
+interface Participant {
+    id: string;
+    name: string;
+}
+
 const wss = new WebSocketServer({ port: 8080 });
 
-wss.on("connection", (socket) => {
-    console.log("client connected, total:", wss.clients.size);
+const participants = new Map<WebSocket, Participant>();
 
-    socket.on("message", (data) => {
-        // Relay to everyone, including the sender
-        for (const client of wss.clients) {
-            if (client.readyState === WebSocket.OPEN) client.send(data.toString());
+function broadcastPresence() {
+    const event = JSON.stringify({
+        type: "presence",
+        participants: Array.from(participants.values()),
+    });
+
+    for (const client of wss.clients) {
+        if (client.readyState === WebSocket.OPEN) {
+            client.send(event);
         }
+    }
+}
+
+wss.on("connection", (socket) => {
+    socket.on("message", (data) => {
+        try {
+            const event = JSON.parse(data.toString());
+
+            if (event.type === "join") {
+                const participant = {
+                    id: event.id,
+                    name: event.name,
+                };
+
+                participants.set(socket, participant);
+
+                broadcastPresence();
+                return;
+            }
+
+            if (!participants.has(socket)) return;
+
+            if (event.type === "chat" && event.event) {
+                const message = JSON.stringify(event);
+
+                for (const client of wss.clients) {
+                    if (client.readyState === WebSocket.OPEN) {
+                        client.send(message);
+                    }
+                }
+            }
+        } catch {
+            console.warn("Received invalid event");
+        }
+    });
+
+    socket.on("close", () => {
+        participants.delete(socket);
+        broadcastPresence();
     });
 });
 
-console.log("relay listening on ws://localhost:8080");
+console.log("Relay listening on ws://localhost:8080");
