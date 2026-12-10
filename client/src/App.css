@@ -1,182 +1,371 @@
-.counter {
-    font-size: 16px;
-    padding: 5px 10px;
-    border-radius: 5px;
-    color: var(--accent);
-    background: var(--accent-bg);
-    border: 2px solid transparent;
-    transition: border-color 0.3s;
-    margin-bottom: 24px;
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
 
-    &:hover {
-        border-color: var(--accent-border);
-    }
-    &:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-    }
+:root {
+    --color-page: #d9d9d9;
+    --color-surface: #ffffff;
+    --color-text: #222222;
+    --color-text-muted: #6f6f6f;
+    --color-border: #d6d6d6;
+    --color-tab-track: #e6e6e6;
+    --color-accent: #0a66f2;
+    --radius-dialog: 12px;
+    --radius-control: 8px;
 }
 
-.hero {
+/* The `hidden` attribute loses to any `display` rule, so make it win explicitly. */
+[hidden] {
+    display: none !important;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Page
+   ========================================================================== */
+
+.app {
     position: relative;
-
-    .base,
-    .framework,
-    .vite {
-        inset-inline: 0;
-        margin: 0 auto;
-    }
-
-    .base {
-        width: 170px;
-        position: relative;
-        z-index: 0;
-    }
-
-    .framework,
-    .vite {
-        position: absolute;
-    }
-
-    .framework {
-        z-index: 1;
-        top: 34px;
-        height: 28px;
-        transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg) scale(1.4);
-    }
-
-    .vite {
-        z-index: 0;
-        top: 107px;
-        height: 26px;
-        width: auto;
-        transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg) scale(0.8);
-    }
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 24px;
+    background: var(--color-page);
 }
 
-#center {
+.toggle-button {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border: 1px solid #a8a8a8;
+    border-radius: 4px;
+    background: #e9e9e9;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   Shared buttons
+   ========================================================================== */
+
+/* Icon-only button (close, attach, emoji, send). */
+.icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.icon-button:disabled {
+    cursor: default;
+}
+
+/* Plain text button (Edit, Delete, Save, Cancel). Looks like the timestamp. */
+.text-button {
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 14px;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.text-button:hover {
+    text-decoration: underline;
+}
+
+.text-button:disabled {
+    color: var(--color-text-muted);
+    cursor: default;
+    text-decoration: none;
+}
+
+/* ==========================================================================
+   Dialog frame
+   ========================================================================== */
+
+.dialog {
     display: flex;
     flex-direction: column;
-    gap: 25px;
-    place-content: center;
-    place-items: center;
-    flex-grow: 1;
-
-    @media (max-width: 1024px) {
-        padding: 32px 20px 24px;
-        gap: 18px;
-    }
-}
-
-#next-steps {
-    display: flex;
-    border-top: 1px solid var(--border);
-    text-align: left;
-
-    & > div {
-        flex: 1 1 0;
-        padding: 32px;
-        @media (max-width: 1024px) {
-            padding: 24px 20px;
-        }
-    }
-
-    .icon {
-        margin-bottom: 16px;
-        width: 22px;
-        height: 22px;
-    }
-
-    @media (max-width: 1024px) {
-        flex-direction: column;
-        text-align: center;
-    }
-}
-
-#docs {
-    border-right: 1px solid var(--border);
-
-    @media (max-width: 1024px) {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-    }
-}
-
-#next-steps ul {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    gap: 8px;
-    margin: 32px 0 0;
-
-    .logo {
-        height: 18px;
-    }
-
-    a {
-        color: var(--text-h);
-        font-size: 16px;
-        border-radius: 6px;
-        background: var(--social-bg);
-        display: flex;
-        padding: 6px 12px;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-        transition: box-shadow 0.3s;
-
-        &:hover {
-            box-shadow: var(--shadow);
-        }
-        .button-icon {
-            height: 18px;
-            width: 18px;
-        }
-    }
-
-    @media (max-width: 1024px) {
-        margin-top: 20px;
-        flex-wrap: wrap;
-        justify-content: center;
-
-        li {
-            flex: 1 1 calc(50% - 8px);
-        }
-
-        a {
-            width: 100%;
-            justify-content: center;
-            box-sizing: border-box;
-        }
-    }
-}
-
-#spacer {
-    height: 88px;
-    border-top: 1px solid var(--border);
-    @media (max-width: 1024px) {
-        height: 48px;
-    }
-}
-
-.ticks {
-    position: relative;
     width: 100%;
-
-    &::before,
-    &::after {
-        content: "";
-        position: absolute;
-        top: -4.5px;
-        border: 5px solid transparent;
-    }
-
-    &::before {
-        left: 0;
-        border-left-color: var(--border);
-    }
-    &::after {
-        right: 0;
-        border-right-color: var(--border);
-    }
+    max-width: 385px;
+    height: min(780px, 100%);
+    overflow: hidden;
+    border-radius: var(--radius-dialog);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
 }
+
+.dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 14px 26px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.dialog-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.dialog-header .icon-button {
+    color: var(--color-text);
+}
+
+/* ==========================================================================
+   Tabs
+   ========================================================================== */
+
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 14px 14px 0;
+    padding: 4px;
+    border-radius: var(--radius-control);
+    background: var(--color-tab-track);
+}
+
+.tab {
+    padding: 10px 8px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #333333;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+    background: var(--color-surface);
+    color: var(--color-accent);
+}
+
+/* ==========================================================================
+   Panels and participant list
+   ========================================================================== */
+
+.panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0; /* lets the message list scroll instead of growing the dialog */
+}
+
+.participant-list {
+    margin: 0;
+    padding: 12px 18px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.participant {
+    padding: 10px 0;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+/* ==========================================================================
+   Messages
+   ========================================================================== */
+
+.message-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.messages {
+    margin: 0;
+    padding: 8px 26px;
+    list-style: none;
+}
+
+.message {
+    padding: 12px 0;
+}
+
+/* Header row: [ author ........ Edit Delete  09:21 ] */
+.message-header {
+    display: flex;
+    align-items: baseline;
+}
+
+/*
+   The author takes all the space the other items leave over. A name that doesn't fit is
+   cut off with a fade. This also covers the Edit / Delete overlap: when they appear on
+   hover they take their space and the name's fade moves left to make room.
+   (The fade covers the last 24px of the box, so a name that only just fits fades slightly too.)
+*/
+.message-author {
+    flex: 1;
+    min-width: 0;
+    padding-right: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 700;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+
+/*
+   Edit / Delete take no space until the message is hovered or something inside it has focus.
+   They are collapsed (not display:none), so keyboard users can still tab to them.
+*/
+.message-actions {
+    display: flex;
+    gap: 12px;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+}
+
+.message:hover .message-actions,
+.message:focus-within .message-actions {
+    max-width: none;
+    margin-right: 12px;
+    opacity: 1;
+}
+
+.message-time {
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.message-text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: pre-wrap; /* keeps Shift+Enter line breaks */
+    overflow-wrap: anywhere; /* long URLs must not widen the dialog */
+}
+
+.message-text a {
+    color: var(--color-accent);
+}
+
+.message-edited {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.message-deleted {
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+/* ==========================================================================
+   Inline editor (replaces the message text while editing)
+   ========================================================================== */
+
+.editor {
+    margin-top: 4px;
+}
+
+.editor-input {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--color-accent);
+    border-radius: 6px;
+    outline: none;
+    font-size: 16px;
+    line-height: 1.4;
+    resize: none;
+}
+
+.editor-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 6px;
+}
+
+.editor-save:not(:disabled) {
+    color: var(--color-accent);
+}
+
+/* ==========================================================================
+   System notices ("Marcus joined")
+   ========================================================================== */
+
+.notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+}
+
+.notice-icon {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}
+
+.notice-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Composer (new message box)
+   ========================================================================== */
+
+.composer {
+    margin: 8px 14px 14px;
+    padding: 12px 14px;
+    border: 1px solid #c9c9c9;
+    border-radius: 6px;
+}
+
+.composer:focus-within {
+    border-color: var(--color-accent);
+}
+
+.composer-input {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+    line-height: 1.4;
+    resize: none;
+}
+
+.composer-input::placeholder {
+    color: #777777;
+}
+
+.composer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.send-button {
+    margin-left: auto;
+}
+
+.send-button:not(:disabled) {
+    color: var(--color-accent);
+}
+

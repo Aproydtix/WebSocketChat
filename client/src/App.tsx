@@ -1,47 +1,48 @@
-import { useState, type SubmitEvent } from "react";
+import { useMemo, useState } from "react";
+
+import "./App.css";
+import { mergeChatItems } from "./chat/chatItems";
 import { useChat } from "./chat/useChat";
+import { usePresenceNotices } from "./chat/usePresenceNotices";
+import { ChatDialog } from "./components/ChatDialog";
+
+const DIALOG_TITLE = "Status meeting standup";
 
 export default function App() {
+    // Identity is random per page load, which makes testing with several windows easy.
     const [userId] = useState(() => crypto.randomUUID());
     const [userName] = useState(() => `Guest-${Math.floor(Math.random() * 1000)}`);
-    const [text, setText] = useState("");
 
-    const { messages, participants, sendMessage } = useChat(userId, userName);
+    // The chat lives here rather than inside the dialog, so closing the dialog doesn't disconnect.
+    const { messages, participants, sendMessage, editMessage, deleteMessage } = useChat(userId, userName);
+    const notices = usePresenceNotices(participants, userId);
+    const items = useMemo(() => mergeChatItems(messages, notices), [messages, notices]);
 
-    function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-        e.preventDefault();
-
-        sendMessage(text);
-        setText("");
-    }
+    const [isDialogOpen, setIsDialogOpen] = useState(true);
 
     return (
-        <main>
-            <h1>Simple Chat</h1>
+        <div className="app">
+            <button
+                className="toggle-button"
+                onClick={() => setIsDialogOpen((open) => !open)}
+                aria-expanded={isDialogOpen}
+            >
+                Chat
+            </button>
 
-            <h2>Participants ({participants.length})</h2>
-            <ul>
-                {participants.map((participant) => (
-                    <li key={participant.id}>
-                        {participant.name}
-                        {participant.id === userId && " (You)"}
-                    </li>
-                ))}
-            </ul>
-
-            <ul>
-                {messages.map((message) => (
-                    <li key={message.id}>
-                        <strong>{message.authorName}:</strong> {message.text}
-                    </li>
-                ))}
-            </ul>
-
-            <form onSubmit={handleSubmit}>
-                <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message..." />
-
-                <button type="submit">Send</button>
-            </form>
-        </main>
+            {isDialogOpen && (
+                <ChatDialog
+                    title={DIALOG_TITLE}
+                    userId={userId}
+                    participants={participants}
+                    items={items}
+                    onSend={sendMessage}
+                    onEdit={editMessage}
+                    onDelete={deleteMessage}
+                    onClose={() => setIsDialogOpen(false)}
+                />
+            )}
+        </div>
     );
 }
+
